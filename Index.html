@@ -1,210 +1,556 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Formulario de Contratos — Imporagri</title>
-  <style>
-    :root{--imp-azul:#0066A1;--imp-verde:#2E7D32;--text:#0E1B2A;--muted:#5B6A7C;--bg:#F2F6F9;--card:rgba(255,255,255,.66);--border:#DCE6EF;--radius:22px;--grid-gap:22px;--container-w:980px;--input-h:52px}
-    *{box-sizing:border-box}
-    body{margin:0;color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:
-      radial-gradient(1200px 600px at 10% -10%, #D6EEF9 0%, rgba(214,238,249,0) 60%),
-      radial-gradient(900px 500px at 110% 10%, #DEF3E6 0%, rgba(222,243,230,0) 55%),
-      var(--bg)}
-    .wrap{max-width:var(--container-w);margin:36px auto;padding:0 16px}
-    .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-    .brand .dot{width:14px;height:14px;border-radius:999px;background:linear-gradient(135deg,var(--imp-azul),var(--imp-verde));box-shadow:0 0 0 6px rgba(0,102,161,.08)}
-    h1{margin:0;font-weight:800;letter-spacing:.2px}
-    .card{position:relative;padding:30px;border-radius:var(--radius);background:var(--card);backdrop-filter: blur(10px);border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 28px rgba(0,0,0,.06), inset 0 0 0 1.5px rgba(255,255,255,.35)}
-    .card:before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg, rgba(0,102,161,.35), rgba(46,125,50,.35));mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);padding:1px;-webkit-mask-composite:xor;mask-composite:exclude}
-    .section{border-radius:18px;padding:20px 18px 14px;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 18px rgba(16,24,40,.06)}
-    .section + .section{margin-top:18px}
-    .section h3{margin:0 0 14px;font-size:17px;color:#0A3550;letter-spacing:.2px}
-    .grid{display:grid;gap:var(--grid-gap);grid-template-columns:1fr 1fr}
-    @media (max-width:980px){.grid{grid-template-columns:1fr}}
-    label{font-weight:700;font-size:13px;color:#12344D;letter-spacing:.35px}
-    .req{color:var(--imp-azul);margin-left:6px}
-    input[type="text"],input[type="email"],select{width:100%;height:var(--input-h);padding:0 14px;border-radius:14px;outline:none;border:1px solid var(--border);background:rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);transition:border-color .15s,box-shadow .15s,transform .02s}
-    input:focus,select:focus{border-color:#5FB1D8;box-shadow:0 0 0 4px rgba(95,177,216,.18)}
-    input[readonly]{background:rgba(248,251,253,.8);color:#3A4A5A}
-    input::placeholder{color:#9AA8B6}
-    small{color:#5B6A7C}
-    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#0E4668;background:#E8F3FA;border-radius:999px;border:1px solid #D3E8F5}
-    .toggle{display:flex;align-items:center;gap:10px;margin-top:8px}
-    .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
-    button{border:0;padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:800}
-    .btn-primary{background:linear-gradient(135deg,var(--imp-azul),var(--imp-verde));color:#fff}
-    .btn-muted{background:#ECF1F6;color:#0F1F34}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empatar & Consolidar</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0f1117;color:#e1e4e8;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.container{max-width:720px;width:100%;padding:24px}
+h1{text-align:center;font-size:1.6rem;margin:32px 0 8px;color:#fff}
+.subtitle{text-align:center;color:#8b949e;margin-bottom:32px;font-size:.9rem}
+.tabs{display:flex;gap:4px;background:#161b22;border-radius:10px;padding:4px;margin-bottom:24px}
+.tab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;color:#8b949e;transition:all .2s}
+.tab.active{background:#238636;color:#fff}
+.tab:hover:not(.active){background:#21262d;color:#c9d1d9}
+.section{display:none}
+.section.active{display:block}
+.drop-zone{border:2px dashed #30363d;border-radius:12px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px}
+.drop-zone:hover,.drop-zone.dragover{border-color:#238636;background:rgba(35,134,54,.08)}
+.drop-zone p{color:#8b949e;margin-top:8px;font-size:.85rem}
+.drop-zone .icon{font-size:2.4rem;margin-bottom:8px}
+.file-list{margin-bottom:16px}
+.file-item{display:flex;align-items:center;justify-content:space-between;background:#161b22;border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:.85rem}
+.file-item .name{color:#c9d1d9;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item .size{color:#8b949e;margin:0 12px;font-size:.8rem}
+.file-item .remove{background:none;border:none;color:#f85149;cursor:pointer;font-size:1.1rem;padding:0 4px}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:#238636;color:#fff}
+.btn-primary:hover{background:#2ea043}
+.btn-primary:disabled{background:#21262d;color:#484f58;cursor:not-allowed}
+.result{background:#161b22;border-radius:12px;padding:20px;margin-top:20px;display:none}
+.result h3{color:#58a6ff;margin-bottom:12px;font-size:1rem}
+.result .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #21262d;font-size:.85rem}
+.result .stat:last-child{border:none}
+.result .stat .label{color:#8b949e}
+.result .stat .value{color:#e1e4e8;font-weight:600}
+.btn-download{margin-top:16px;background:#1f6feb;padding:10px;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;width:100%;font-size:.9rem;text-decoration:none;display:block;text-align:center}
+.btn-download:hover{background:#388bfd}
+.spinner{display:none;text-align:center;padding:24px;color:#8b949e}
+.spinner.show{display:block}
+.spinner .dots{font-size:1.4rem;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.error-msg{background:#3d1114;color:#f85149;padding:12px;border-radius:8px;margin-top:12px;font-size:.85rem;display:none}
+.footer{text-align:center;color:#484f58;font-size:.75rem;margin-top:48px;padding-bottom:24px}
+.accepted{color:#8b949e;font-size:.8rem;margin-bottom:12px}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="brand">
-      <div class="dot"></div>
-      <h1>Formulario de Contratos — Imporagri</h1>
-    </div>
+<div class="container">
+  <h1>Empatar & Consolidar</h1>
+  <p class="subtitle">Procesamiento de inventario y mercancia</p>
 
-    <!-- Opción A: HTML puro -> POST directo al Webhook -->
-    <form id="formContratos"
-          class="card"
-          action="https://luimporagri.app.n8n.cloud/webhook-test/form-netlify"
-          method="POST"
-          accept-charset="UTF-8">
-
-      <!-- 1) FECHA -->
-      <div class="section" aria-labelledby="sec-fecha">
-        <h3 id="sec-fecha">1) FECHA <span class="pill">aaaa-mm-dd</span></h3>
-        <div class="grid">
-          <div>
-            <label for="fecha">FECHA <span class="req">*</span></label>
-            <input id="fecha" name="fecha" type="date" lang="es-MX" required min="2000-01-01" />
-            <div class="hint"><small>Selecciona la fecha en el calendario.</small></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2) MATERIA Y TIPO DE CONTRATO -->
-      <div class="section" style="margin-top:14px" aria-labelledby="sec-materia">
-        <h3 id="sec-materia">2) MATERIA Y TIPO DE CONTRATO</h3>
-        <div class="grid">
-          <div>
-            <label for="materia">MATERIA <span class="req">*</span></label>
-            <select id="materia" name="materia" required>
-              <option value="" selected disabled>SELECCIONA UNA OPCIÓN</option>
-              <option value="CIVIL">CIVIL</option>
-              <option value="MERCANTIL">MERCANTIL</option>
-              <option value="LABORAL">LABORAL</option>
-              <option value="OTROS">OTROS</option>
-            </select>
-          </div>
-          <div>
-            <label for="tipo">TIPO DE CONTRATO <span class="req">*</span></label>
-            <select id="tipo" name="tipo_contrato" required disabled>
-              <option value="" selected disabled>SELECCIONA UNA MATERIA PRIMERO</option>
-            </select>
-            <div id="otrosWrapper" class="hint" style="display:none; margin-top:8px">
-              <label for="tipo_otro">NOMBRE DEL CONTRATO (OTROS)</label>
-              <input id="tipo_otro" name="tipo_contrato_otro" type="text" placeholder="ESCRIBE EL NOMBRE DEL CONTRATO" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3) PARTICIPANTES -->
-      <div class="section" style="margin-top:14px" aria-labelledby="sec-partes">
-        <h3 id="sec-partes">3) PARTICIPANTES (TÍTULOS Y NOMBRES)</h3>
-        <div class="grid">
-          <div>
-            <label for="tituloA">TÍTULO PARTE A</label>
-            <input id="tituloA" name="titulo_parte_a" type="text" readonly placeholder="(SE AUTOCARGA SEGÚN CONTRATO)" />
-          </div>
-          <div>
-            <label for="nombreA">NOMBRE DE LA PARTE A <span class="req">*</span></label>
-            <input id="nombreA" name="nombre_parte_a" type="text" placeholder="RAZÓN SOCIAL O NOMBRE COMPLETO" required />
-          </div>
-          <div>
-            <label for="tituloB">TÍTULO PARTE B</label>
-            <input id="tituloB" name="titulo_parte_b" type="text" readonly placeholder="(SE AUTOCARGA SEGÚN CONTRATO)" />
-          </div>
-          <div>
-            <label for="nombreB">NOMBRE DE LA PARTE B <span class="req">*</span></label>
-            <input id="nombreB" name="nombre_parte_b" type="text" placeholder="RAZÓN SOCIAL O NOMBRE COMPLETO" required />
-          </div>
-        </div>
-
-        <div class="toggle">
-          <input type="checkbox" id="toggleC" />
-          <label for="toggleC">¿AGREGAR TERCERO (PARTE C)?</label>
-        </div>
-
-        <div id="cBlock" class="grid" style="display:none; margin-top:10px">
-          <div>
-            <label for="tituloC">TÍTULO PARTE C</label>
-            <input id="tituloC" name="titulo_parte_c" type="text" readonly placeholder="(SE AUTOCARGA SI APLICA)" />
-          </div>
-          <div>
-            <label for="nombreC">NOMBRE DE LA PARTE C</label>
-            <input id="nombreC" name="nombre_parte_c" type="text" placeholder="RAZÓN SOCIAL O NOMBRE COMPLETO" />
-          </div>
-        </div>
-
-        <div class="hint"><small>PARTE A y PARTE B son obligatorias. PARTE C sólo si el contrato lo requiere o activas el toggle.</small></div>
-      </div>
-
-      <div class="actions">
-        <button type="reset" class="btn-muted">Limpiar</button>
-        <button type="submit" class="btn-primary">Enviar</button>
-      </div>
-    </form>
+  <div class="tabs">
+    <div class="tab active" data-tab="empatar">Empatar Inventario</div>
+    <div class="tab" data-tab="consolidar">Consolidar Mercancia</div>
   </div>
 
-  <script>
-    // ===== Catálogo mínimo local para autocompletar títulos =====
-    const CATALOGO_LOCAL = {
-      CIVIL: [
-        { id:"ADHESION_CIVIL", nombre:"CONTRATO DE ADHESIÓN CIVIL", a:"PROVEEDOR", b:"ADHERENTE", c:"", requiereC:false },
-        { id:"ARRENDAMIENTO_FINANCIERO", nombre:"CONTRATO DE ARRENDAMIENTO FINANCIERO", a:"ARRENDADOR", b:"ARRENDATARIO", c:"", requiereC:false },
-      ],
-      MERCANTIL: [
-        { id:"COMPRAVENTA_MERCANTIL", nombre:"CONTRATO DE COMPRAVENTA MERCANTIL", a:"VENDEDOR", b:"COMPRADOR", c:"", requiereC:false },
-      ],
-      LABORAL: [
-        { id:"LABORAL_INDIVIDUAL", nombre:"CONTRATO INDIVIDUAL DE TRABAJO", a:"PATRÓN", b:"TRABAJADOR", c:"", requiereC:false },
-      ],
-      OTROS: []
-    };
+  <!-- EMPATAR -->
+  <div class="section active" id="sec-empatar">
+    <div class="drop-zone" id="drop-empatar">
+      <div class="icon">📊</div>
+      <strong>Arrastra tu archivo Excel aqui</strong>
+      <p>o haz clic para seleccionar &mdash; .xlsx</p>
+      <input type="file" accept=".xlsx,.xls" hidden id="input-empatar">
+    </div>
+    <div class="file-list" id="files-empatar"></div>
+    <button class="btn btn-primary" id="btn-empatar" disabled>Empatar Inventario</button>
+    <div class="spinner" id="spin-empatar"><div class="dots">⏳</div>Procesando...</div>
+    <div class="error-msg" id="err-empatar"></div>
+    <div class="result" id="res-empatar"></div>
+  </div>
 
-    const el = {
-      materia: document.getElementById('materia'),
-      tipo: document.getElementById('tipo'),
-      otrosWrap: document.getElementById('otrosWrapper'),
-      tipoOtro: document.getElementById('tipo_otro'),
-      tituloA: document.getElementById('tituloA'),
-      tituloB: document.getElementById('tituloB'),
-      tituloC: document.getElementById('tituloC'),
-      toggleC: document.getElementById('toggleC'),
-      cBlock: document.getElementById('cBlock'),
-    };
+  <!-- CONSOLIDAR -->
+  <div class="section" id="sec-consolidar">
+    <div class="drop-zone" id="drop-consolidar">
+      <div class="icon">📦</div>
+      <strong>Arrastra tus archivos aqui</strong>
+      <p>Excel (.xlsx) y/o PDF &mdash; multiples archivos</p>
+      <input type="file" accept=".xlsx,.xls,.pdf" multiple hidden id="input-consolidar">
+    </div>
+    <div class="file-list" id="files-consolidar"></div>
+    <button class="btn btn-primary" id="btn-consolidar" disabled>Consolidar Mercancia</button>
+    <div class="spinner" id="spin-consolidar"><div class="dots">⏳</div>Procesando...</div>
+    <div class="error-msg" id="err-consolidar"></div>
+    <div class="result" id="res-consolidar"></div>
+  </div>
 
-    function mayus(x){ return (x || '').toString().normalize('NFD').replace(/\p{Diacritic}/gu,'').toUpperCase().trim(); }
-    function resetTipo(){
-      el.tipo.innerHTML = '<option value="" selected disabled>SELECCIONA UNA MATERIA PRIMERO</option>';
-      el.tipo.disabled = true; el.otrosWrap.style.display = 'none'; el.tipoOtro.value = '';
-      setTitulos('', '', ''); el.toggleC.checked = false; el.cBlock.style.display = 'none';
-    }
-    function setTitulos(a,b,c){
-      document.getElementById('tituloA').value = a ? mayus(a) : '';
-      document.getElementById('tituloB').value = b ? mayus(b) : '';
-      document.getElementById('tituloC').value = c ? mayus(c) : '';
-    }
+  <p class="footer">Super Plaza Comercial &mdash; Herramienta interna de inventario</p>
+</div>
 
-    el.materia.addEventListener('change', () => {
-      const materia = el.materia.value; resetTipo();
-      if(materia === 'OTROS'){
-        el.tipo.innerHTML = '<option value="OTROS__LIBRE" selected>OTROS (TEXTO LIBRE)</option>';
-        el.tipo.disabled = false; el.otrosWrap.style.display = 'block';
-        setTitulos('PARTE A','PARTE B','TERCERO'); return;
+<script>
+// PDF.js worker
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ============ TABS ============
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ============ FILE HANDLING ============
+const empatarFiles = [];
+const consolidarFiles = [];
+
+function setupDropZone(dropId, inputId, fileListId, btnId, files, multiple) {
+  const drop = document.getElementById(dropId);
+  const input = document.getElementById(inputId);
+  const btn = document.getElementById(btnId);
+
+  drop.addEventListener('click', () => input.click());
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault(); drop.classList.remove('dragover');
+    addFiles(e.dataTransfer.files, files, fileListId, btnId, multiple);
+  });
+  input.addEventListener('change', () => {
+    addFiles(input.files, files, fileListId, btnId, multiple);
+    input.value = '';
+  });
+}
+
+function addFiles(newFiles, arr, listId, btnId, multiple) {
+  for (const f of newFiles) {
+    if (!multiple) arr.length = 0;
+    arr.push(f);
+  }
+  renderFileList(arr, listId, btnId);
+}
+
+function renderFileList(arr, listId, btnId) {
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  arr.forEach((f, i) => {
+    const div = document.createElement('div');
+    div.className = 'file-item';
+    const sizeKB = (f.size / 1024).toFixed(0);
+    div.innerHTML = `<span class="name">${f.name}</span><span class="size">${sizeKB} KB</span><button class="remove" data-idx="${i}">&times;</button>`;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.remove').forEach(btn => {
+    btn.addEventListener('click', () => {
+      arr.splice(parseInt(btn.dataset.idx), 1);
+      renderFileList(arr, listId, btnId);
+    });
+  });
+  document.getElementById(btnId).disabled = arr.length === 0;
+}
+
+setupDropZone('drop-empatar', 'input-empatar', 'files-empatar', 'btn-empatar', empatarFiles, false);
+setupDropZone('drop-consolidar', 'input-consolidar', 'files-consolidar', 'btn-consolidar', consolidarFiles, true);
+
+// ============ EMPATAR ============
+document.getElementById('btn-empatar').addEventListener('click', async () => {
+  if (!empatarFiles.length) return;
+  const file = empatarFiles[0];
+  showSpinner('empatar', true);
+  hideError('empatar');
+  document.getElementById('res-empatar').style.display = 'none';
+
+  try {
+    const data = await file.arrayBuffer();
+    const wb = XLSX.read(data, { type: 'array' });
+    const sheetName = wb.SheetNames[0];
+    const ws = wb.Sheets[sheetName];
+    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+
+    // Detectar estructura: buscar la fila de encabezados con "Artículo" / "Existencia"
+    let headerRow = -1;
+    let pairs = []; // {artCol, valCol, header}
+
+    for (let r = range.s.r; r <= Math.min(range.s.r + 10, range.e.r); r++) {
+      for (let c = range.s.c; c <= range.e.c; c++) {
+        const cell = ws[XLSX.utils.encode_cell({r, c})];
+        if (cell && typeof cell.v === 'string') {
+          const v = cell.v.trim().toLowerCase();
+          if (v.includes('art') || v.includes('clave') || v.includes('producto')) {
+            headerRow = r;
+            break;
+          }
+        }
       }
-      const lista = CATALOGO_LOCAL[materia] || [];
-      if(!lista.length){ el.tipo.innerHTML = '<option value="" selected disabled>SIN OPCIONES PARA ESTA MATERIA</option>'; return; }
-      el.tipo.disabled = false;
-      el.tipo.innerHTML = '<option value="" selected disabled>SELECCIONA UN TIPO</option>' +
-        lista.map(x => `<option value="${x.id}">${mayus(x.nombre)}</option>`).join('');
-    });
+      if (headerRow >= 0) break;
+    }
 
-    el.tipo.addEventListener('change', () => {
-      const materia = el.materia.value, id = el.tipo.value;
-      if(materia==='OTROS' && id==='OTROS__LIBRE'){ setTitulos('PARTE A','PARTE B','TERCERO'); return; }
-      const item = (CATALOGO_LOCAL[materia]||[]).find(x => x.id===id);
-      if(!item){ setTitulos('','',''); return; }
-      setTitulos(item.a, item.b, item.c);
-      if(item.requiereC){ el.toggleC.checked = true; el.cBlock.style.display = 'grid'; }
-      else{ el.toggleC.checked = false; el.cBlock.style.display = 'none'; }
-    });
+    if (headerRow < 0) throw new Error('No se encontro fila de encabezados con Articulo');
 
-    el.toggleC.addEventListener('change', () => {
-      el.cBlock.style.display = el.toggleC.checked ? 'grid' : 'none';
-    });
-  </script>
+    // Detectar pares de columnas (Artículo + valor)
+    for (let c = range.s.c; c <= range.e.c; c++) {
+      const cell = ws[XLSX.utils.encode_cell({r: headerRow, c})];
+      if (cell && typeof cell.v === 'string') {
+        const v = cell.v.trim().toLowerCase();
+        if (v.includes('art') || v.includes('clave') || v.includes('producto')) {
+          // La siguiente columna es su valor
+          const nextC = c + 1;
+          if (nextC <= range.e.c) {
+            const nextCell = ws[XLSX.utils.encode_cell({r: headerRow, c: nextC})];
+            const nextHeader = nextCell ? String(nextCell.v || '').trim() : `Col ${nextC + 1}`;
+            pairs.push({ artCol: c, valCol: nextC, header: nextHeader });
+          }
+        }
+      }
+    }
+
+    if (pairs.length === 0) throw new Error('No se detectaron pares Articulo-Valor');
+
+    // Extraer datos de cada par
+    const dataStart = headerRow + 1;
+    const allArticles = new Set();
+    const pairData = pairs.map(() => ({})); // {artName: value}
+
+    for (let r = dataStart; r <= range.e.r; r++) {
+      for (let p = 0; p < pairs.length; p++) {
+        const artCell = ws[XLSX.utils.encode_cell({r, c: pairs[p].artCol})];
+        const valCell = ws[XLSX.utils.encode_cell({r, c: pairs[p].valCol})];
+        if (artCell && artCell.v != null && String(artCell.v).trim()) {
+          const name = String(artCell.v).trim().toUpperCase();
+          const val = valCell ? (typeof valCell.v === 'number' ? valCell.v : parseFloat(String(valCell.v).replace(/,/g, '')) || 0) : 0;
+          pairData[p][name] = val;
+          allArticles.add(name);
+        }
+      }
+    }
+
+    // Separar con/sin existencia (primer par)
+    const firstPair = pairData[0] || {};
+    const withEx = [...allArticles].filter(a => a in firstPair).sort();
+    const withoutEx = [...allArticles].filter(a => !(a in firstPair)).sort();
+
+    // Construir nuevo workbook
+    const newWb = XLSX.utils.book_new();
+
+    // Copiar filas de encabezado originales (antes de headerRow)
+    const headerRows = [];
+    for (let r = range.s.r; r <= headerRow; r++) {
+      const row = [];
+      for (let c = range.s.c; c <= range.e.c; c++) {
+        const cell = ws[XLSX.utils.encode_cell({r, c})];
+        row.push(cell ? (cell.v != null ? cell.v : '') : '');
+      }
+      headerRows.push(row);
+    }
+
+    // Construir datos de salida
+    const outRows = [...headerRows];
+
+    // Artículos con existencia
+    for (const art of withEx) {
+      const row = [];
+      for (let p = 0; p < pairs.length; p++) {
+        row.push(art);
+        row.push(pairData[p][art] != null ? pairData[p][art] : '');
+      }
+      outRows.push(row);
+    }
+
+    // Fila vacía separadora
+    if (withoutEx.length > 0) {
+      outRows.push([]);
+      for (const art of withoutEx) {
+        const row = [];
+        for (let p = 0; p < pairs.length; p++) {
+          row.push(art);
+          row.push(pairData[p][art] != null ? pairData[p][art] : '');
+        }
+        outRows.push(row);
+      }
+    }
+
+    const newWs = XLSX.utils.aoa_to_sheet(outRows);
+
+    // Ajustar anchos
+    const colWidths = [];
+    for (let c = 0; c < (pairs.length * 2); c++) {
+      colWidths.push({ wch: c % 2 === 0 ? 40 : 14 });
+    }
+    newWs['!cols'] = colWidths;
+
+    XLSX.utils.book_append_sheet(newWb, newWs, 'Report');
+
+    // Hoja de observaciones
+    const obsData = [
+      ['Observaciones'],
+      [],
+      ['Linea:', sheetName],
+      ['Total articulos:', allArticles.size],
+      ['Con existencia:', withEx.length],
+      ['Sin existencia:', withoutEx.length],
+      [],
+      ['Pares detectados:', pairs.length],
+      ...pairs.map((p, i) => [`  Par ${i + 1}:`, p.header])
+    ];
+    if (withoutEx.length > 0) {
+      obsData.push([], ['Articulos sin existencia:']);
+      withoutEx.forEach(a => obsData.push(['  ' + a]));
+    }
+    const obsWs = XLSX.utils.aoa_to_sheet(obsData);
+    obsWs['!cols'] = [{ wch: 30 }, { wch: 20 }];
+    XLSX.utils.book_append_sheet(newWb, obsWs, 'Observaciones');
+
+    // Descargar
+    const outName = file.name;
+    const wbout = XLSX.write(newWb, { bookType: 'xlsx', type: 'array' });
+    downloadBlob(new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), outName);
+
+    // Resultado
+    showResult('empatar', {
+      'Archivo': file.name,
+      'Hoja': sheetName,
+      'Pares detectados': pairs.length + ' (' + pairs.map(p => p.header).join(', ') + ')',
+      'Total articulos': allArticles.size,
+      'Con existencia': withEx.length,
+      'Sin existencia': withoutEx.length
+    }, outName);
+
+  } catch (e) {
+    showError('empatar', e.message);
+  }
+  showSpinner('empatar', false);
+});
+
+// ============ CONSOLIDAR ============
+document.getElementById('btn-consolidar').addEventListener('click', async () => {
+  if (!consolidarFiles.length) return;
+  showSpinner('consolidar', true);
+  hideError('consolidar');
+  document.getElementById('res-consolidar').style.display = 'none';
+
+  try {
+    const allItems = [];
+    const archInfo = [];
+
+    for (const file of consolidarFiles) {
+      let items = [];
+      if (file.name.toLowerCase().endsWith('.pdf')) {
+        items = await extraerPDF(file);
+      } else {
+        items = await extraerExcel(file);
+      }
+      allItems.push(...items);
+      archInfo.push({ nombre: file.name, registros: items.length });
+    }
+
+    // Agrupar por artículo
+    const consolidado = {};
+    const conteo = {};
+    for (const item of allItems) {
+      const key = item.articulo;
+      consolidado[key] = (consolidado[key] || 0) + item.cantidad;
+      conteo[key] = (conteo[key] || 0) + 1;
+    }
+
+    const sorted = Object.keys(consolidado).sort();
+
+    // Generar Excel
+    const wb = XLSX.utils.book_new();
+    const rows = [
+      ['Consolidado de Mercancia'],
+      [`Archivos procesados: ${archInfo.length}`],
+      [],
+      ['Articulo', 'Cantidad Total', 'Apariciones'],
+      ...sorted.map(a => [a, consolidado[a], conteo[a]])
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 48 }, { wch: 16 }, { wch: 14 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Consolidado');
+
+    // Observaciones
+    const obsRows = [
+      ['Resumen de consolidacion'],
+      [],
+      ['Total articulos unicos:', sorted.length],
+      ['Total registros:', allItems.length],
+      [],
+      ['Archivos procesados:'],
+      ...archInfo.map(a => [`  ${a.nombre}`, `${a.registros} registros`]),
+      [],
+      ['Articulos con multiples apariciones:'],
+      ...sorted.filter(a => conteo[a] > 1).map(a => [`  ${a}`, `${conteo[a]} apariciones`, `Total: ${consolidado[a]}`])
+    ];
+    const obsWs = XLSX.utils.aoa_to_sheet(obsRows);
+    obsWs['!cols'] = [{ wch: 48 }, { wch: 20 }, { wch: 16 }];
+    XLSX.utils.book_append_sheet(wb, obsWs, 'Observaciones');
+
+    const outName = 'CONSOLIDADO_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.xlsx';
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    downloadBlob(new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), outName);
+
+    const duplicados = sorted.filter(a => conteo[a] > 1);
+
+    showResult('consolidar', {
+      'Archivos procesados': archInfo.length,
+      'Registros totales': allItems.length,
+      'Articulos unicos': sorted.length,
+      'Articulos repetidos (sumados)': duplicados.length
+    }, outName);
+
+  } catch (e) {
+    showError('consolidar', e.message);
+  }
+  showSpinner('consolidar', false);
+});
+
+// ============ EXTRACTORES ============
+async function extraerExcel(file) {
+  const data = await file.arrayBuffer();
+  const wb = XLSX.read(data, { type: 'array' });
+  const items = [];
+
+  for (const name of wb.SheetNames) {
+    const ws = wb.Sheets[name];
+    if (!ws['!ref']) continue;
+    const range = XLSX.utils.decode_range(ws['!ref']);
+
+    let artCol = -1, cantCol = -1, headerRow = -1;
+    const artKeys = ['artículo', 'articulo', 'producto', 'descripcion', 'descripción', 'nombre', 'item', 'clave'];
+    const cantKeys = ['cantidad', 'cant', 'cant.', 'unidades', 'piezas', 'pzs', 'qty', 'recibido', 'existencia'];
+
+    for (let r = range.s.r; r <= Math.min(range.s.r + 15, range.e.r); r++) {
+      for (let c = range.s.c; c <= range.e.c; c++) {
+        const cell = ws[XLSX.utils.encode_cell({r, c})];
+        if (!cell || typeof cell.v !== 'string') continue;
+        const v = cell.v.trim().toLowerCase();
+        if (artKeys.includes(v)) { artCol = c; headerRow = r; }
+        if (cantKeys.includes(v)) { cantCol = c; }
+      }
+      if (headerRow >= 0 && artCol >= 0 && cantCol >= 0) break;
+    }
+
+    if (artCol < 0 || cantCol < 0) {
+      if (range.e.c - range.s.c >= 1) {
+        artCol = range.s.c; cantCol = range.s.c + 1; headerRow = range.s.r;
+      } else continue;
+    }
+
+    for (let r = headerRow + 1; r <= range.e.r; r++) {
+      const artCell = ws[XLSX.utils.encode_cell({r, c: artCol})];
+      const cantCell = ws[XLSX.utils.encode_cell({r, c: cantCol})];
+      if (!artCell || !artCell.v || !String(artCell.v).trim()) continue;
+      const nombre = String(artCell.v).trim().toUpperCase();
+      let cantidad = 0;
+      if (cantCell && cantCell.v != null) {
+        cantidad = typeof cantCell.v === 'number' ? cantCell.v : parseFloat(String(cantCell.v).replace(/,/g, '')) || 0;
+      }
+      if (cantidad > 0) items.push({ articulo: nombre, cantidad });
+    }
+  }
+  return items;
+}
+
+async function extraerPDF(file) {
+  const data = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  const items = [];
+
+  const skipPatterns = [
+    'SUPER PLAZA', 'Compra', 'Proveedor', 'Pedimento',
+    'Factura', 'Condiciones', 'Artículo', 'BLVD', 'SAN MARCOS',
+    'Torreón', 'Contado', '****', 'Subtotal', 'Total',
+    'pesos', 'Fecha', 'Folio'
+  ];
+
+  // Regex: código + nombre + unidad + cantidad + precio + [descto] + importe
+  const re1 = /^(\d[\d-]{6,15})\s+(.+?)\s+(PIEZA|PZA|CAJA|BOLSA|PAQUETE|KG|LT|ML|BOTE|SOBRE)\s+([\d,]+)\s+([\d,.]+)\s*([\d,.]*)\s*([\d,.]+)$/i;
+  // Fallback más flexible
+  const re2 = /^(\d[\d-]{4,15})\s+(.+?)\s+(\d[\d,]*)\s+[\d,.]+(?:\s+[\d,.]+)*\s*$/;
+
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+
+    // Reconstruir líneas por posición Y
+    const lineMap = {};
+    for (const item of content.items) {
+      const y = Math.round(item.transform[5]);
+      if (!lineMap[y]) lineMap[y] = [];
+      lineMap[y].push({ x: item.transform[4], text: item.str });
+    }
+
+    const sortedYs = Object.keys(lineMap).map(Number).sort((a, b) => b - a);
+    for (const y of sortedYs) {
+      const parts = lineMap[y].sort((a, b) => a.x - b.x);
+      const line = parts.map(p => p.text).join(' ').trim();
+      if (!line) continue;
+      if (skipPatterns.some(pat => line.includes(pat))) continue;
+
+      let match = line.match(re1);
+      if (match) {
+        const nombre = match[2].trim().toUpperCase();
+        const cantidad = parseFloat(match[4].replace(/,/g, '')) || 0;
+        if (nombre && cantidad > 0) {
+          items.push({ articulo: nombre, cantidad });
+        }
+        continue;
+      }
+
+      match = line.match(re2);
+      if (match) {
+        const nombre = match[2].trim().toUpperCase();
+        if (/[A-Za-záéíóúñÁÉÍÓÚÑ]/.test(nombre)) {
+          const cantidad = parseFloat(match[3].replace(/,/g, '')) || 0;
+          if (nombre && cantidad > 0) {
+            items.push({ articulo: nombre, cantidad });
+          }
+        }
+      }
+    }
+  }
+  return items;
+}
+
+// ============ HELPERS ============
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function showSpinner(section, show) {
+  document.getElementById('spin-' + section).classList.toggle('show', show);
+  document.getElementById('btn-' + section).disabled = show;
+}
+
+function showError(section, msg) {
+  const el = document.getElementById('err-' + section);
+  el.textContent = 'Error: ' + msg;
+  el.style.display = 'block';
+}
+
+function hideError(section) {
+  document.getElementById('err-' + section).style.display = 'none';
+}
+
+function showResult(section, stats, filename) {
+  const el = document.getElementById('res-' + section);
+  let html = `<h3>Resultado</h3>`;
+  for (const [k, v] of Object.entries(stats)) {
+    html += `<div class="stat"><span class="label">${k}</span><span class="value">${v}</span></div>`;
+  }
+  html += `<div style="margin-top:12px;color:#3fb950;font-size:.85rem">✓ Archivo descargado: ${filename}</div>`;
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+</script>
 </body>
 </html>
