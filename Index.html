@@ -348,16 +348,18 @@ document.getElementById('btn-consolidar').addEventListener('click', async () => 
       archInfo.push({ nombre: file.name, registros: items.length });
     }
 
-    // Agrupar por artículo
+    // Agrupar por artículo — mantener orden original de la factura
     const consolidado = {};
     const conteo = {};
+    const orden = []; // orden de primera aparición
     for (const item of allItems) {
       const key = item.articulo;
+      if (!(key in consolidado)) orden.push(key);
       consolidado[key] = (consolidado[key] || 0) + item.cantidad;
       conteo[key] = (conteo[key] || 0) + 1;
     }
 
-    const sorted = Object.keys(consolidado).sort();
+    const sorted = orden; // respetar orden de factura
 
     // Generar Excel
     const wb = XLSX.utils.book_new();
